@@ -16,9 +16,9 @@ class ExtractCasesRequestValidationTest {
                 .resultingIntent(ResultingIntent.ADJOURN);
     }
 
-    private static ExtractLeadCase.ExtractLeadCaseBuilder newLeadCase() {
-        return ExtractLeadCase.builder()
-                .caseId(UUID.randomUUID())
+    private static LeadCase.LeadCaseBuilder newLeadCase() {
+        return LeadCase.builder()
+                .leadCaseId(UUID.randomUUID())
                 .caseUrn("SAMPLEURN0001")
                 .defendantName("Sample Defendant");
     }
@@ -44,8 +44,8 @@ class ExtractCasesRequestValidationTest {
     }
 
     @Test
-    void lead_case_without_case_id_should_fail_validation() {
-        var request = validRequest().leadCase(newLeadCase().caseId(null).build()).build();
+    void lead_case_without_lead_case_id_should_fail_validation() {
+        var request = validRequest().leadCase(newLeadCase().leadCaseId(null).build()).build();
 
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             assertThat(factory.getValidator().validate(request)).isNotEmpty();
@@ -104,6 +104,34 @@ class ExtractCasesRequestValidationTest {
                 .leadCase(newLeadCase().build())
                 .newGroup(false)
                 .resultingIntent(ResultingIntent.GRANT)
+                .build();
+
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
+            assertThat(factory.getValidator().validate(request)).isEmpty();
+        }
+    }
+
+    @Test
+    void new_group_lead_case_is_optional_in_the_schema() {
+        var request = validRequest().newGroupLeadCase(null).build();
+
+        assertThat(hasViolation(request, "newGroupLeadCase")).isFalse();
+    }
+
+    @Test
+    void new_group_lead_case_without_lead_case_id_should_fail_validation() {
+        var request = validRequest().newGroupLeadCase(newLeadCase().leadCaseId(null).build()).build();
+
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
+            assertThat(factory.getValidator().validate(request)).isNotEmpty();
+        }
+    }
+
+    @Test
+    void moving_cases_with_both_lead_cases_should_pass_validation() {
+        var request = validRequest()
+                .leadCase(newLeadCase().build())
+                .newGroupLeadCase(newLeadCase().defendantDoB(java.time.LocalDate.of(1980, 5, 14)).build())
                 .build();
 
         try (var factory = Validation.buildDefaultValidatorFactory()) {

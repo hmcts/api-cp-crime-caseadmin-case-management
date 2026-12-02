@@ -712,11 +712,12 @@ components:
       description: >-
         leadCase is required only when the current lead case is in caseIds. It is the case that becomes
         the new lead of the original group and must be a case that stays in the group (not one of
-        caseIds); its caseId, caseUrn and defendantName are stored as the group's lead. It must not
+        caseIds); its leadCaseId, caseUrn and defendantName are stored as the group's lead. It must not
         be supplied when the current lead case is not being removed.
         newGroupLeadCase is required when newGroup=true and must not be supplied when newGroup=false.
         It is the case that becomes the lead of the new group and must be one of caseIds. Lead cases
-        are always chosen by the caller; the back end validates them but never chooses one.
+        are always chosen by the caller; the back end validates them but never chooses one. Both use
+        the LeadCase object; defendantDoB is optional and is not stored by this operation.
       required:
         - caseIds
         - newGroup
@@ -730,37 +731,14 @@ components:
             format: uuid
           description: Ids of the cases to extract. Currently exactly one is supported.
         leadCase:
-          $ref: '#/components/schemas/ExtractLeadCase'
+          $ref: '#/components/schemas/LeadCase'
         newGroupLeadCase:
-          $ref: '#/components/schemas/ExtractLeadCase'
+          $ref: '#/components/schemas/LeadCase'
         newGroup:
           type: boolean
           description: true if the extracted cases form a new group, false for individual cases
         resultingIntent:
           $ref: '#/components/schemas/ResultingIntent'
-
-    ExtractLeadCase:
-      type: object
-      description: >-
-        A lead case chosen by the caller: the new lead of the original group (leadCase) or the lead of
-        the new group (newGroupLeadCase). Contains personal data (defendant name).
-      required:
-        - caseId
-        - caseUrn
-        - defendantName
-      properties:
-        caseId:
-          type: string
-          format: uuid
-          description: Progression case id of the new lead case
-        caseUrn:
-          type: string
-          maxLength: 255
-          description: Case URN of the new lead case
-        defendantName:
-          type: string
-          maxLength: 255
-          description: Name of the lead defendant of the new lead case (personal data)
 
     ExtractCasesResponse:
       type: object
