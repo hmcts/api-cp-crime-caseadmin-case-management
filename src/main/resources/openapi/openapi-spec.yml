@@ -293,8 +293,9 @@ paths:
         Removes cases from the group, either to individual standalone cases (newGroup=false) or to a
         newly created group case (newGroup=true). Currently supported: exactly one case with
         newGroup=false; more than one case, or newGroup=true, is rejected (400) until those are
-        delivered. For a new group the back end will generate the groupId and choose the lead case.
-        Each successful removal reduces the group's caseCount by one. If the current lead case is
+        delivered. For a new group the back end generates the groupId; the caller chooses the lead
+        case of the new group in newGroupLeadCase (one of caseIds). The back end never chooses a lead
+        case. Each successful removal reduces the group's caseCount by one. If the current lead case is
         removed, the caller supplies the new lead for the group in leadCase (a case that stays in the
         group) and the back end stores it. Synchronous: succeeds only when Progression accepts the
         removal (202) and the group case record is updated; otherwise nothing is changed and an error is
@@ -324,7 +325,8 @@ paths:
           description: >-
             Invalid payload; newGroup=true or more than one caseId (not supported yet); the group has
             fewer than 2 cases; leadCase missing when the current lead case is removed, supplied when it
-            is not, or the same as the removed case
+            is not, or the same as the removed case; newGroupLeadCase missing when newGroup=true,
+            supplied when newGroup=false, or not one of caseIds
           content:
             application/json:
               schema:
@@ -712,6 +714,9 @@ components:
         the new lead of the original group and must be a case that stays in the group (not one of
         caseIds); its caseId, caseUrn and defendantName are stored as the group's lead. It must not
         be supplied when the current lead case is not being removed.
+        newGroupLeadCase is required when newGroup=true and must not be supplied when newGroup=false.
+        It is the case that becomes the lead of the new group and must be one of caseIds. Lead cases
+        are always chosen by the caller; the back end validates them but never chooses one.
       required:
         - caseIds
         - newGroup
@@ -726,6 +731,8 @@ components:
           description: Ids of the cases to extract. Currently exactly one is supported.
         leadCase:
           $ref: '#/components/schemas/ExtractLeadCase'
+        newGroupLeadCase:
+          $ref: '#/components/schemas/ExtractLeadCase'
         newGroup:
           type: boolean
           description: true if the extracted cases form a new group, false for individual cases
@@ -734,7 +741,9 @@ components:
 
     ExtractLeadCase:
       type: object
-      description: The case that becomes the new lead of the original group. Contains personal data (defendant name).
+      description: >-
+        A lead case chosen by the caller: the new lead of the original group (leadCase) or the lead of
+        the new group (newGroupLeadCase). Contains personal data (defendant name).
       required:
         - caseId
         - caseUrn
